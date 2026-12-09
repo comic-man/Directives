@@ -1,31 +1,26 @@
-import { Directive,
-  OnInit,
-  ElementRef,
-  Renderer2,
-  HostListener,
-  HostBinding,
-  Input} from '@angular/core';
+import { Directive, HostBinding, HostListener, Input } from '@angular/core';
 
 @Directive({
   selector: '[appBetterHighlight]'
 })
-export class BetterHighlightDirective implements OnInit {
-  @Input() defaultColor: string = 'transparent';
-  @Input('appBetterHighlight') highlightColor: string = 'blue';
-  @HostBinding ('style.backgroundColor') backgroundColor: string; ;
+export class BetterHighlightDirective {
+  @Input() defaultColor = 'transparent';
+  @Input('appBetterHighlight') highlightColor = 'blue';
 
-  constructor(private elRef: ElementRef, private renderer: Renderer2) {}
+  private hovered = false;
 
-  ngOnInit(){
-    this.backgroundColor = this.defaultColor;
-    //this.renderer.setStyle(this.elRef.nativeElement, 'background-color', 'blue', false, false);//
+  @HostBinding('style.backgroundColor')
+  get backgroundColor(): string {
+    return this.hovered ? this.highlightColor : this.defaultColor;
   }
-  @HostListener('onmouseover') onmouseover(eventData: Event) {
-    //this.renderer.setStyle(this.elRef.nativeElement, 'background-color', 'blue', false, false);//
-    this.backgroundColor = this.highlightColor;
+
+  @HostListener('mouseenter')
+  highlight(): void {
+    this.hovered = true;
   }
-  @HostListener('onmouseleave') onmouseleave(eventData: Event) {
-    //this.renderer.setStyle(this.elRef.nativeElement, 'background-color', 'transparent', false, false);//
-    this.backgroundColor = this.defaultColor;
+
+  @HostListener('mouseleave')
+  restore(): void {
+    this.hovered = false;
   }
 }
